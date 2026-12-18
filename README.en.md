@@ -55,7 +55,7 @@ All V2 options are designed to run directly on Windows, without Docker, WSL or O
 
 Basalt defaults to http://127.0.0.1:8090; LM Studio defaults to http://127.0.0.1:1234/v1. Configuration backup and rollback scripts accept an explicit ConfigPath; rollback supports WhatIf. Do not commit private backups.
 
-Diagnostics, API probes, configuration backup and rollback are implemented. Full native installation, service lifecycle management, GUI, resource scheduling and real inference validation are still pending. Passing CI does not establish successful model inference. See [native tools documentation](docs/native.md) (Chinese).
+Diagnostics, API probes, configuration backup and rollback are implemented. Full native installation, service lifecycle management, resource scheduling and real inference validation are still pending. Passing CI does not establish successful model inference. See [native tools documentation](docs/native.md) (Chinese).
 
 ## Classic deployment (Docker + Ollama only)
 
@@ -64,11 +64,11 @@ The original installer combines Docker Desktop, Ollama, Open WebUI, SearXNG, Ope
 ### Quick start
 
 1. Keep the entire downloaded folder together.
-2. Double-click `本地AI部署.bat` and approve the administrator prompt.
+2. Double-click `本地AI部署.bat`, select Classic, then approve the administrator prompt.
 3. Wait for the environment checks. Green indicates an existing component; yellow indicates a missing component.
 4. Select missing models or images as needed, optionally enter your own DeepSeek API key, and start deployment.
 
-The legacy BAT is **not** the V2 native installer.
+The BAT opens a unified selector. Native options currently offer diagnostics and upstream download links, not full automatic installation.
 
 ### Requirements
 
