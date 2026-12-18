@@ -1,14 +1,17 @@
 name: Native checks
 on:
   push:
-    branches: [v2-native, v2-lmstudio]
+    branches: [main, v2-native, v2-lmstudio]
   pull_request:
-    branches: [v2-native, v2-lmstudio]
+    branches: [main, v2-native, v2-lmstudio]
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        profile: [config/services.json, config/services.lmstudio.json]
     steps:
       - uses: actions/checkout@v4
       - name: Validate scripts and run read-only checks
@@ -21,13 +24,13 @@ jobs:
             $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
             if ($errors.Count) { throw ($errors | Out-String) }
           }
-          $config = Get-Content config/services.json -Raw | ConvertFrom-Json
+          $config = Get-Content '${{ matrix.profile }}' -Raw | ConvertFrom-Json
           if ($config.schema_version -ne 1) { throw 'Invalid schema version' }
-          $report = .\scripts\diagnose.ps1 | ConvertFrom-Json
+          $report = .\scripts\diagnose.ps1 -ConfigPath '${{ matrix.profile }}' | ConvertFrom-Json
           if ($report.mode -ne 'read-only') { throw 'Invalid diagnostic output' }
-          $null = .\scripts\healthcheck.ps1 | ConvertFrom-Json
-          $backup = .\scripts\backup-config.ps1 -BackupRoot (Join-Path $env:RUNNER_TEMP 'native-backups')
-          if ((Get-FileHash -LiteralPath $backup.backup).Hash -ne (Get-FileHash config/services.json).Hash) { throw 'Backup mismatch' }
+          $null = .\scripts\healthcheck.ps1 -ConfigPath '${{ matrix.profile }}' | ConvertFrom-Json
+          $backup = .\scripts\backup-config.ps1 -ConfigPath '${{ matrix.profile }}' -BackupRoot (Join-Path $env:RUNNER_TEMP 'native-backups')
+          if ((Get-FileHash -LiteralPath $backup.backup).Hash -ne (Get-FileHash '${{ matrix.profile }}').Hash) { throw 'Backup mismatch' }
       - name: Exercise restore and reject incompatible profiles
         shell: powershell
         run: |
@@ -35,7 +38,7 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
           $null = New-Item -ItemType Directory -Path $dir
           $target = Join-Path $dir 'services.json'
-          Copy-Item config/services.json $target
+          Copy-Item '${{ matrix.profile }}' $target
           $original = (Get-FileHash $target).Hash
           $backup = .\scripts\backup-config.ps1 -ConfigPath $target -BackupRoot $dir
           Add-Content -LiteralPath $target -Value ' '
