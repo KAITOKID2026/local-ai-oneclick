@@ -1,5 +1,13 @@
 # 本地 AI 一键部署 · Local AI Oneclick for Windows
 
+## 下载与开发
+
+- [下载 Windows 预览版（Releases）](https://github.com/KAITOKID2026/local-ai-oneclick/releases)
+- [完整源代码与开发分支（dev）](https://github.com/KAITOKID2026/local-ai-oneclick/tree/dev)
+
+请下载 Release 压缩包并完整解压后运行 BAT。原生自动部署仍在开发中。
+
+
 简体中文 | [English](README.en.md)
 
 ## 项目定位、来源与免责声明
