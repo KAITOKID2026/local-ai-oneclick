@@ -18,6 +18,16 @@
 推荐资源：Qwen4-35B-A3B-NVFP4.basalt，34.4 GB，Apache-2.0，Basalt 0.7.0+。2026-12-07 更新 MTP 权重。该文件由第三方量化封装，并非 Qwen 官方 Basalt 发行。请参见 [下载及校验说明](docs/model-download.md)。模型不随仓库或源码压缩包分发。
 
 
+## Strata 模型与引擎资源
+
+[上游项目（MIT）](https://github.com/Niko1221/Strata) · [官方安装包](https://github.com/Niko1221/Strata/releases/latest)
+
+使用 Windows 原生安装包，不依赖 Docker、WSL 或 Ollama。安装后按上游界面选择模型并启用本地 API，将实际路径、端口和模型填入 `config/services.strata.json`。目前仅提供配置及诊断入口，API 探测、自动安装与实机测试尚未完成。
+
+```powershell
+.\scripts\diagnose.ps1 -ConfigPath .\config\services.strata.json
+```
+
 ## 四种部署方案
 
 | 方案 | 推理引擎 | 当前状态 |
@@ -25,13 +35,13 @@
 | 经典版 | Docker + Ollama | 原有一键部署 |
 | V2 Native | Basalt | 原生工具预览 |
 | V2 LM Studio | LM Studio | 原生工具预览 |
-| V2 Strata | Strata | 原生配置预览 |
+| V2 Strata | Strata | 原生工具预览 |
 
 main 汇集四种方案；开发分支 [v2-native](../../tree/v2-native) 与 [v2-lmstudio](../../tree/v2-lmstudio) 用于独立开发。
 
 ### V2 原生工具快速开始
 
-先自行安装所需引擎并启动本地 API。Basalt 与 LM Studio 均采用 Windows 原生方案，不依赖 Docker、WSL 或 Ollama，不自动下载模型。根据实际安装位置修改对应 JSON；未知路径可保留 null。
+先自行安装所需引擎并启动本地 API。Basalt、LM Studio 与 Strata 均采用 Windows 原生方案，不依赖 Docker、WSL 或 Ollama，不自动下载模型。根据实际安装位置修改对应 JSON；未知路径可保留 null。
 
 ```powershell
 # Basalt
@@ -229,12 +239,3 @@ docker compose -f D:\AI\ai-oneclick\docker-compose.yml down -v
 本工具只是把一堆开源组件串起来，**不提供任何模型和 API 额度**。
 DeepSeek Key 请自行申请，模型和镜像请遵守各自的开源许可。
 使用前请确认你的电脑满足上面的要求，出问题先看日志。
-## Strata 原生方案（预览）
-
-[上游项目（MIT）](https://github.com/Niko1221/Strata) · [官方安装包](https://github.com/Niko1221/Strata/releases/latest)
-
-使用 Windows 原生安装包，不依赖 Docker、WSL 或 Ollama。安装后按上游界面选择模型并启用本地 API，将实际路径、端口和模型填入 `config/services.strata.json`。目前仅提供配置及诊断入口，API 探测、自动安装与实机测试尚未完成。
-
-```powershell
-.\scripts\diagnose.ps1 -ConfigPath .\config\services.strata.json
-```
