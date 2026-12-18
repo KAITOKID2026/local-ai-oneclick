@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main]
+    branches: [dev]
 permissions:
   contents: write
 jobs:
@@ -21,7 +21,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $env:RUNNER_TEMP 'Local-AI-Oneclick-V2-Preview'
           New-Item -ItemType Directory -Path $stage | Out-Null
-          $files = @('launcher.ps1','gui.ps1','core.ps1','README.md','README.en.md','config','scripts','docs')
+          $files = @('launcher.ps1','gui.ps1','core.ps1','README.md','README.en.md','config','scripts','docs','stack')
           foreach ($file in $files) {
             if (-not (Test-Path -LiteralPath $file)) { throw "Missing: $file" }
             Copy-Item -LiteralPath $file -Destination $stage -Recurse
@@ -62,7 +62,7 @@ jobs:
           path: dist/
           if-no-files-found: error
       - name: Publish public preview
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/dev'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
