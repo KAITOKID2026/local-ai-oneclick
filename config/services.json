@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "services": {
+    "basalt": {
+      "root": "D:\\AI\\Basalt",
+      "executable": "bin\\basalt.exe",
+      "host": "127.0.0.1",
+      "port": 8090,
+      "model": "qwen4"
+    },
+    "langgraph": {
+      "root": "D:\\AI\\LangGraph",
+      "host": "127.0.0.1",
+      "port": 8765
+    },
+    "comfyui": {
+      "root": "D:\\AI\\Comfy_dev",
+      "host": "127.0.0.1",
+      "port": 8188
+    },
+    "webui": {
+      "root": null,
+      "host": "127.0.0.1",
+      "port": null
+    },
+    "embedding": {
+      "root": null,
+      "host": "127.0.0.1",
+      "port": null
+    }
+  },
+  "resources": {
+    "min_available_ram_gb": 4,
+    "exclusive_gpu_tasks": true
+  }
+}
