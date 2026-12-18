@@ -1,0 +1,30 @@
+name: Native checks
+on:
+  push:
+    branches: [v2-native]
+  pull_request:
+    branches: [v2-native]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scripts and run read-only checks
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+          $config = Get-Content config/services.json -Raw | ConvertFrom-Json
+          if ($config.schema_version -ne 1) { throw 'Invalid schema version' }
+          $report = .\scripts\diagnose.ps1 | ConvertFrom-Json
+          if ($report.mode -ne 'read-only') { throw 'Invalid diagnostic output' }
+          $null = .\scripts\healthcheck.ps1 | ConvertFrom-Json
+          $backup = .\scripts\backup-config.ps1 -BackupRoot (Join-Path $env:RUNNER_TEMP 'native-backups')
+          if ((Get-FileHash -LiteralPath $backup.backup).Hash -ne (Get-FileHash config/services.json).Hash) { throw 'Backup mismatch' }
