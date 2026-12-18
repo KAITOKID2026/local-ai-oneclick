@@ -38,7 +38,7 @@ $out.Multiline = $true
 $out.ReadOnly = $true
 $out.ScrollBars = 'Both'
 $out.WordWrap = $false
-$out.SetBounds(15,60,800,530)
+$out.SetBounds(15,155,800,435)
 $out.Anchor = 'Top, Bottom, Left, Right'
 $out.Text = 'Native preview: read-only diagnostics. Install and start your engine separately. No Docker or WSL is installed by native checks.'
 $profiles = @('', 'services.json','services.lmstudio.json','services.strata.json')
@@ -61,5 +61,21 @@ $button.Add_Click({
     } catch { $out.Text = $_.Exception.Message }
     finally { $button.Enabled = $true }
 })
-$form.Controls.AddRange([Windows.Forms.Control[]]@($pick,$button,$install,$out))
+$components = New-Object Windows.Forms.CheckedListBox
+$components.SetBounds(15,55,400,90)
+$components.CheckOnClick = $true
+[void]$components.Items.AddRange([object[]]@('webui','search','langgraph','comfyui','embedding'))
+$components.SetItemChecked(0,$true)
+$planButton = New-Object Windows.Forms.Button
+$planButton.Text = 'Deployment plan'
+$planButton.SetBounds(430,55,200,30)
+$planButton.Add_Click({
+    try {
+        $engine = @('classic','basalt','lmstudio','strata')[$pick.SelectedIndex]
+        $selected = @($components.CheckedItems | ForEach-Object { [string]$_ })
+        $plan = & (Join-Path $root 'scripts\deploy-plan.ps1') -Engine $engine -Components $selected
+        $out.Text = ($plan | ConvertTo-Json -Depth 6)
+    } catch { $out.Text = $_.Exception.Message }
+})
+$form.Controls.AddRange([Windows.Forms.Control[]]@($pick,$button,$install,$out,$components,$planButton))
 [void]$form.ShowDialog()
