@@ -3,7 +3,7 @@ param([string]$ConfigPath = (Join-Path $PSScriptRoot '..\config\services.json'))
 $ErrorActionPreference = 'Stop'
 $config = Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($config.schema_version -ne 1) { throw 'Unsupported configuration schema.' }
-$routes = @{ basalt='/models'; comfyui='/system_stats'; webui='/health' }
+$routes = @{ basalt='/models'; lmstudio='/v1/models'; comfyui='/system_stats'; webui='/health' }
 $results = foreach ($entry in $config.services.PSObject.Properties) {
     $s = $entry.Value
     $name = $entry.Name
@@ -36,7 +36,7 @@ $results = foreach ($entry in $config.services.PSObject.Properties) {
                             if ($count -gt 65536) { throw 'Response exceeds diagnostic limit.' }
                             $body = [string]::new($buffer,0,$count) | ConvertFrom-Json
                         } finally { $reader.Dispose() }
-                        if ($name -eq 'basalt' -and $null -ne $body.data) {
+                        if ($name -in @('basalt','lmstudio') -and $null -ne $body.data) {
                             $state = 'api-responsive'
                             if ($s.model) { $modelPresent = @($body.data | Where-Object { $_.id -eq $s.model }).Count -gt 0 }
                         } elseif ($name -eq 'comfyui' -and $null -ne $body.system) {
