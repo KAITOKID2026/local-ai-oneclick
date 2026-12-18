@@ -18,19 +18,20 @@ The project is provided as is, without guarantees of compatibility, security, av
 Qwen4-35B-A3B-NVFP4.basalt is a 34.4 GB Apache-2.0 third-party quantized pack requiring Basalt 0.7.0 or later, with MTP weights updated on 2026-12-07. It is not an official Qwen Basalt release. See [download and verification](docs/model-download.md). Model weights are not bundled in the repository or source archives.
 
 
-## Three deployment options
+## Four deployment options
 
 | Option | Inference engine | Status |
 | --- | --- | --- |
 | Classic | Docker + Ollama | Existing one-click installer |
 | V2 Native | Basalt | Native tools preview |
 | V2 LM Studio | LM Studio | Native tools preview |
+| V2 Strata | Strata | Native configuration preview |
 
-The main branch contains all three options. Development branches: [v2-native](../../tree/v2-native) and [v2-lmstudio](../../tree/v2-lmstudio).
+The main branch contains all four options. Development branches: [v2-native](../../tree/v2-native) and [v2-lmstudio](../../tree/v2-lmstudio).
 
 ## V2: Windows-native tools
 
-Both V2 options are designed to run directly on Windows, without Docker, WSL or Ollama. Install your chosen engine and start its local API yourself. Adjust the JSON configuration to match your installation; unknown paths may remain null.
+All V2 options are designed to run directly on Windows, without Docker, WSL or Ollama. Install your chosen engine and start its local API yourself. Adjust the JSON configuration to match your installation; unknown paths may remain null.
 
 ```powershell
 # Basalt
@@ -96,3 +97,13 @@ Adding `-v` deletes associated volumes and may erase chat history. Back up data 
 This project integrates third-party components and does not provide model weights or API credits. Follow each component's license. Review requirements and configuration before deployment.
 
 [CI results](../../actions)
+
+## Strata native option (preview)
+
+[Upstream project (MIT)](https://github.com/Niko1221/Strata) · [Official installers](https://github.com/Niko1221/Strata/releases/latest)
+
+Use the native Windows installer without Docker, WSL or Ollama. Configure the actual local API port, model and installation path in `config/services.strata.json`. Configuration and diagnostics only; API probes, automatic installation and hardware validation are pending.
+
+```powershell
+.\scripts\diagnose.ps1 -ConfigPath .\config\services.strata.json
+```
