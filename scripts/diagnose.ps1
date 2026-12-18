@@ -11,7 +11,7 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
 }
 $npu = @()
 if (Get-Command Get-PnpDevice -ErrorAction SilentlyContinue) {
-    $npu = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'NPU|Neural Processing|AI Boost' } | Select-Object FriendlyName,Status)
+    $npu = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match '\bNPU\b|Neural Processing|\bAI Boost\b' } | Select-Object FriendlyName,Status)
 }
 $services = foreach ($entry in $config.services.PSObject.Properties) {
     $s = $entry.Value
@@ -19,9 +19,10 @@ $services = foreach ($entry in $config.services.PSObject.Properties) {
     $exeExists = if ($s.root -and $s.executable) { Test-Path -LiteralPath (Join-Path $s.root $s.executable) -PathType Leaf } else { $null }
     $listeners = @()
     if ($s.port) {
-        $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $s.port -ErrorAction SilentlyContinue | Select-Object LocalAddress,OwningProcess)
+        $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $s.port -ErrorAction SilentlyContinue | Select-Object LocalAddress,OwningProcess,@{Name='process_name';Expression={ (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName }})
     }
-    [pscustomobject]@{ name=$entry.Name; root=$s.root; path_exists=$pathExists; executable_exists=$exeExists; port=$s.port; listeners=$listeners }
+    $state = if ($listeners.Count) { 'listener-present-unverified' } elseif ($exeExists -eq $true -or $pathExists -eq $true) { 'path-present-not-listening' } elseif ($s.root) { 'configured-path-missing' } else { 'unconfigured' }
+    [pscustomobject]@{ state=$state; name=$entry.Name; root=$s.root; path_exists=$pathExists; executable_exists=$exeExists; port=$s.port; listeners=$listeners }
 }
 $free = [math]::Round($os.FreePhysicalMemory / 1MB,2)
 [pscustomobject]@{
