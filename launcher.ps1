@@ -17,7 +17,7 @@ $button = New-Object Windows.Forms.Button
 $button.Text = 'Check / Open Classic'
 $button.SetBounds(430,15,200,30)
 $install = New-Object Windows.Forms.Button
-$install.Text = 'Install source'
+$install.Text = 'Install engine'
 $install.SetBounds(640,15,175,30)
 $install.Add_Click({
     if ($pick.SelectedIndex -eq 0) {
@@ -26,11 +26,25 @@ $install.Add_Click({
     }
     try {
         $engine = @('', 'basalt','lmstudio','strata')[$pick.SelectedIndex]
-        $plan = & (Join-Path $root 'scripts\install-native.ps1') -Engine $engine
+        $script = Join-Path $root 'scripts\install-engine.ps1'
+        $plan = & $script -Engine $engine
         $out.Text = ($plan | Format-List | Out-String)
-        if ([Windows.Forms.MessageBox]::Show('Open the upstream download page? No installer will run automatically.', 'Download', 'YesNo') -eq 'Yes') {
-            Start-Process $plan.source
+        if (-not $plan.ready) {
+            if ([Windows.Forms.MessageBox]::Show('Verified automatic installer is unavailable. Open the upstream page?', 'Download', 'YesNo') -eq 'Yes') {
+                Start-Process $plan.source
+            }
+            return
         }
+        $folder = New-Object Windows.Forms.FolderBrowserDialog
+        try {
+            $folder.Description = 'Choose an existing installer download directory'
+            if ($folder.ShowDialog() -ne 'OK') { return }
+            if ([Windows.Forms.MessageBox]::Show("Download and run verified $engine installer?", 'Install', 'YesNo') -ne 'Yes') { return }
+            $install.Enabled = $false
+            $out.Text = 'Downloading and installing. Please wait...'
+            $form.Refresh()
+            $out.Text = (& $script -Engine $engine -DownloadDirectory $folder.SelectedPath -Install | Out-String)
+        } finally { $folder.Dispose(); $install.Enabled = $true }
     } catch { $out.Text = $_.Exception.Message }
 })
 $out = New-Object Windows.Forms.TextBox
