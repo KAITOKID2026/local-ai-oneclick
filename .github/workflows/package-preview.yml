@@ -1,10 +1,15 @@
 name: Package Windows preview
 on:
   workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish public preview release after package checks
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: windows-latest
@@ -56,3 +61,19 @@ jobs:
           name: Local-AI-Oneclick-V2-Preview
           path: dist/
           if-no-files-found: error
+      - name: Publish public preview
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v2.0.0-preview.$env:GITHUB_RUN_NUMBER"
+          $notes = @'
+          Public Windows preview / Windows 公开预览版.
+          Unified BAT selector, classic deployment entry, native diagnostics and deployment planning.
+          Native automatic installers require verified upstream metadata; optional component automation is incomplete.
+          No third-party model weights or installers bundled. Real-machine end-to-end installation is not yet verified.
+          '@
+          gh release create $tag dist/Local-AI-Oneclick-V2-Preview.zip dist/SHA256SUMS.txt --target $env:GITHUB_SHA --prerelease --title "Local AI Oneclick $tag" --notes $notes
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
