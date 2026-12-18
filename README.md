@@ -1,5 +1,36 @@
 # 本地 AI 一键部署 · Local AI Oneclick for Windows
 
+## 三种部署方案
+
+| 方案 | 推理引擎 | 当前状态 |
+| --- | --- | --- |
+| 经典版 | Docker + Ollama | 原有一键部署 |
+| V2 Native | Basalt | 原生工具预览 |
+| V2 LM Studio | LM Studio | 原生工具预览 |
+
+main 汇集三种方案；开发分支 [v2-native](../../tree/v2-native) 与 [v2-lmstudio](../../tree/v2-lmstudio) 用于独立开发。
+
+### V2 原生工具快速开始
+
+先自行安装所需引擎并启动本地 API。原生工具不安装 Docker/WSL，不自动下载模型。根据实际安装位置修改对应 JSON；未知路径可保留 null。
+
+```powershell
+# Basalt
+.\scripts\diagnose.ps1 -ConfigPath .\config\services.json
+.\scripts\healthcheck.ps1 -ConfigPath .\config\services.json
+
+# LM Studio
+.\scripts\diagnose.ps1 -ConfigPath .\config\services.lmstudio.json
+.\scripts\healthcheck.ps1 -ConfigPath .\config\services.lmstudio.json
+```
+
+Basalt 默认 API 为 http://127.0.0.1:8090，LM Studio 为 http://127.0.0.1:1234/v1。配置备份和恢复脚本支持显式 ConfigPath，恢复支持 WhatIf。备份文件请勿提交到公开仓库。
+
+V2 已完成基础诊断、API 探测、配置备份和恢复工具；完整安装、服务启停、GUI、资源调度及真实推理验收仍待完成。CI 通过不代表模型实际运行成功。参见 [原生工具说明](docs/native.md)。
+
+## 经典版使用说明
+
+
 > **One-click local AI stack for Windows** — Docker + Ollama + Open WebUI + SearXNG + terminal + WeChat plugin.  
 > No built-in API keys, all data on D: drive.
 >
