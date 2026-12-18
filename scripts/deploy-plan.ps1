@@ -9,8 +9,10 @@ $steps = @()
 if ($Engine -eq 'classic') {
  $steps += [pscustomobject]@{component='classic';action='open-legacy-installer';status='available'}
 } else {
- $plan = & (Join-Path $PSScriptRoot 'install-native.ps1') -Engine $Engine
- $steps += [pscustomobject]@{component=$Engine;action='open-upstream-source';status='manual-install-required';source=$plan.source}
+ $plan = & (Join-Path $PSScriptRoot 'install-engine.ps1') -Engine $Engine
+ $action = if ($plan.ready) { 'install-verified-engine' } else { 'open-upstream-source' }
+ $status = if ($plan.ready) { 'available' } else { 'manual-install-required' }
+ $steps += [pscustomobject]@{component=$Engine;action=$action;status=$status;source=$plan.source;version=$plan.version}
 }
 foreach ($component in ($Components | Select-Object -Unique)) {
  $steps += [pscustomobject]@{component=$component;action='configure';status='manual-setup-required'}
@@ -20,5 +22,6 @@ foreach ($component in ($Components | Select-Object -Unique)) {
  engine=$Engine
  container_deployment=($Engine -eq 'classic')
  profile=$profiles[$Engine]
+ automatic_ready=(@($steps | Where-Object { $_.status -ne 'available' }).Count -eq 0 -and $Engine -ne 'classic')
  steps=$steps
 }
