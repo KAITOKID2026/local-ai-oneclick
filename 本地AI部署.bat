@@ -1,10 +1,6 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-net session >nul 2>&1
-if not "%errorlevel%"=="0" (
-  powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-  exit /b
-)
-start "" powershell -STA -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0gui.ps1"
+powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File "%~dp0launcher.ps1"
+if errorlevel 1 pause
 exit /b
