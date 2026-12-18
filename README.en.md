@@ -2,6 +2,22 @@
 
 [简体中文](README.md) | English
 
+## Project scope, attribution and disclaimer
+
+This independently maintained project integrates publicly available third-party resources with deployment scripts, configuration and documentation. It is not an official distribution or representative of the upstream projects. Copyrights, trademarks and licenses remain with their respective owners. Public availability does not grant unrestricted redistribution rights; third-party assets may be redistributed only where permitted, with required notices and licenses preserved.
+
+The project is provided as is, without guarantees of compatibility, security, availability or model accuracy. Verify sources, licenses, checksums and hardware requirements, back up important data, and keep API keys private. To the extent permitted by applicable law, the maintainer is not liable for losses arising from use; this does not exclude liability that cannot legally be excluded. Report attribution or rights concerns through Issues.
+
+## Basalt model resources
+
+- [Upstream model and license](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)
+- [Basalt engine](https://github.com/jesdga95/basalt)
+- [Original Qwen model](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [LM Studio](https://lmstudio.ai/)
+
+Qwen4-35B-A3B-NVFP4.basalt is a 34.4 GB Apache-2.0 third-party quantized pack requiring Basalt 0.7.0 or later, with MTP weights updated on 2026-12-07. It is not an official Qwen Basalt release. See [download and verification](docs/model-download.md). Model weights are not bundled in the repository or source archives.
+
+
 ## Three deployment options
 
 | Option | Inference engine | Status |
