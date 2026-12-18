@@ -1,5 +1,7 @@
 # 本地 AI 一键部署 · Local AI Oneclick for Windows
 
+简体中文 | [English](README.en.md)
+
 ## 三种部署方案
 
 | 方案 | 推理引擎 | 当前状态 |
@@ -12,7 +14,7 @@ main 汇集三种方案；开发分支 [v2-native](../../tree/v2-native) 与 [v2
 
 ### V2 原生工具快速开始
 
-先自行安装所需引擎并启动本地 API。原生工具不安装 Docker/WSL，不自动下载模型。根据实际安装位置修改对应 JSON；未知路径可保留 null。
+先自行安装所需引擎并启动本地 API。Basalt 与 LM Studio 均采用 Windows 原生方案，不依赖 Docker、WSL 或 Ollama，不自动下载模型。根据实际安装位置修改对应 JSON；未知路径可保留 null。
 
 ```powershell
 # Basalt
@@ -28,7 +30,9 @@ Basalt 默认 API 为 http://127.0.0.1:8090，LM Studio 为 http://127.0.0.1:123
 
 V2 已完成基础诊断、API 探测、配置备份和恢复工具；完整安装、服务启停、GUI、资源调度及真实推理验收仍待完成。CI 通过不代表模型实际运行成功。参见 [原生工具说明](docs/native.md)。
 
-## 经典版使用说明
+## 经典版使用说明（仅 Docker + Ollama）
+
+以下 BAT 安装说明仅适用于经典版，不适用于 V2 原生方案。
 
 
 > **One-click local AI stack for Windows** — Docker + Ollama + Open WebUI + SearXNG + terminal + WeChat plugin.  
