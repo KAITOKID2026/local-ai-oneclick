@@ -1,0 +1,46 @@
+name: Package Windows preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP 'Local-AI-Oneclick-V2-Preview'
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $files = @('launcher.ps1','gui.ps1','core.ps1','README.md','README.en.md','config','scripts','docs')
+          foreach ($file in $files) {
+            if (-not (Test-Path -LiteralPath $file)) { throw "Missing: $file" }
+            Copy-Item -LiteralPath $file -Destination $stage -Recurse
+          }
+          Get-ChildItem -File -Filter *.bat | Copy-Item -Destination $stage
+          Get-ChildItem -File | Where-Object { $_.Name -match '^(LICENSE|NOTICE|DISCLAIMER)' } | Copy-Item -Destination $stage
+          Get-ChildItem $stage -Recurse -Filter *.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+          foreach ($engine in @('basalt','lmstudio','strata')) {
+            $plan = & "$stage\scripts\install-native.ps1" -Engine $engine
+            if ($plan.mode -ne 'plan-only' -or $plan.docker -or $plan.wsl) { throw 'Invalid native plan' }
+          }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          $zip = 'dist\Local-AI-Oneclick-V2-Preview.zip'
+          Compress-Archive -Path $stage -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Local-AI-Oneclick-V2-Preview.zip" | Set-Content 'dist\SHA256SUMS.txt' -Encoding ASCII
+          Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'package-test')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Local-AI-Oneclick-V2-Preview
+          path: dist/
+          if-no-files-found: error
