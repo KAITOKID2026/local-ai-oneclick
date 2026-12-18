@@ -1,9 +1,9 @@
 name: Native checks
 on:
   push:
-    branches: [main, v2-native, v2-lmstudio]
+    branches: [dev, v2-native, v2-lmstudio]
   pull_request:
-    branches: [main, v2-native, v2-lmstudio]
+    branches: [dev, v2-native, v2-lmstudio]
 permissions:
   contents: read
 jobs:
@@ -58,7 +58,7 @@ jobs:
           if (-not $rejected) { throw 'Incompatible profile accepted' }
           if ((Get-FileHash $target).Hash -ne $original) { throw 'Rejected restore changed target' }
       - name: Check unified launcher package files
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/dev'
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
