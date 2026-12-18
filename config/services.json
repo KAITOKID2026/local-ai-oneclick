@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "services": {
-    "basalt": {
-      "root": "D:\\AI\\Basalt",
-      "executable": "bin\\basalt.exe",
+    "lmstudio": {
+      "root": null,
       "host": "127.0.0.1",
-      "port": 8090,
-      "model": "qwen4"
+      "port": 1234,
+      "model": null,
+      "base_url": "http://127.0.0.1:1234/v1"
     },
     "langgraph": {
       "root": "D:\\AI\\LangGraph",
