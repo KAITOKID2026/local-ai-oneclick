@@ -28,3 +28,27 @@ jobs:
           $null = .\scripts\healthcheck.ps1 | ConvertFrom-Json
           $backup = .\scripts\backup-config.ps1 -BackupRoot (Join-Path $env:RUNNER_TEMP 'native-backups')
           if ((Get-FileHash -LiteralPath $backup.backup).Hash -ne (Get-FileHash config/services.json).Hash) { throw 'Backup mismatch' }
+      - name: Exercise restore and reject incompatible profiles
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+          $null = New-Item -ItemType Directory -Path $dir
+          $target = Join-Path $dir 'services.json'
+          Copy-Item config/services.json $target
+          $original = (Get-FileHash $target).Hash
+          $backup = .\scripts\backup-config.ps1 -ConfigPath $target -BackupRoot $dir
+          Add-Content -LiteralPath $target -Value ' '
+          $changed = (Get-FileHash $target).Hash
+          if ($changed -eq $original) { throw 'Test mutation failed' }
+          .\scripts\rollback.ps1 -BackupPath $backup.backup -ConfigPath $target -WhatIf
+          if ((Get-FileHash $target).Hash -ne $changed) { throw 'WhatIf changed target' }
+          $restore = .\scripts\rollback.ps1 -BackupPath $backup.backup -ConfigPath $target
+          if ((Get-FileHash $target).Hash -ne $original) { throw 'Restore mismatch' }
+          if ((Get-FileHash $restore.previous).Hash -ne $changed) { throw 'Previous version mismatch' }
+          $bad = Join-Path $dir 'bad.json'
+          '{"schema_version":1,"services":{"incompatible":{}}}' | Set-Content $bad
+          $rejected = $false
+          try { .\scripts\rollback.ps1 -BackupPath $bad -ConfigPath $target } catch { $rejected = $true }
+          if (-not $rejected) { throw 'Incompatible profile accepted' }
+          if ((Get-FileHash $target).Hash -ne $original) { throw 'Rejected restore changed target' }
