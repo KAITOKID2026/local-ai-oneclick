@@ -16,6 +16,23 @@ $pick.SelectedIndex = 1
 $button = New-Object Windows.Forms.Button
 $button.Text = 'Check / Open Classic'
 $button.SetBounds(430,15,200,30)
+$install = New-Object Windows.Forms.Button
+$install.Text = 'Install source'
+$install.SetBounds(640,15,175,30)
+$install.Add_Click({
+    if ($pick.SelectedIndex -eq 0) {
+        $out.Text = 'Use the Classic deployment interface.'
+        return
+    }
+    try {
+        $engine = @('', 'basalt','lmstudio','strata')[$pick.SelectedIndex]
+        $plan = & (Join-Path $root 'scripts\install-native.ps1') -Engine $engine
+        $out.Text = ($plan | Format-List | Out-String)
+        if ([Windows.Forms.MessageBox]::Show('Open the upstream download page? No installer will run automatically.', 'Download', 'YesNo') -eq 'Yes') {
+            Start-Process $plan.source
+        }
+    } catch { $out.Text = $_.Exception.Message }
+})
 $out = New-Object Windows.Forms.TextBox
 $out.Multiline = $true
 $out.ReadOnly = $true
@@ -44,5 +61,5 @@ $button.Add_Click({
     } catch { $out.Text = $_.Exception.Message }
     finally { $button.Enabled = $true }
 })
-$form.Controls.AddRange([Windows.Forms.Control[]]@($pick,$button,$out))
+$form.Controls.AddRange([Windows.Forms.Control[]]@($pick,$button,$install,$out))
 [void]$form.ShowDialog()
