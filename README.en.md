@@ -1,5 +1,13 @@
 # Local AI Oneclick for Windows
 
+## Downloads and development
+
+- [Download Windows previews (Releases)](https://github.com/KAITOKID2026/local-ai-oneclick/releases)
+- [Full source and development branch (dev)](https://github.com/KAITOKID2026/local-ai-oneclick/tree/dev)
+
+Download and extract the complete release ZIP before running the BAT. Native automatic deployment remains under development.
+
+
 [简体中文](README.md) | English
 
 ## Project scope, attribution and disclaimer
