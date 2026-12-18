@@ -33,6 +33,18 @@ jobs:
             $plan = & "$stage\scripts\install-native.ps1" -Engine $engine
             if ($plan.mode -ne 'plan-only' -or $plan.docker -or $plan.wsl) { throw 'Invalid native plan' }
           }
+          foreach ($engine in @('classic','basalt','lmstudio','strata')) {
+            $plan = & "$stage\scripts\deploy-plan.ps1" -Engine $engine -Components @('webui','comfyui')
+            if ($plan.mode -ne 'plan-only' -or $plan.engine -ne $engine -or $plan.steps.Count -ne 3) { throw 'Invalid deployment plan' }
+          }
+          $testFile = Join-Path $env:RUNNER_TEMP 'download-test.txt'
+          'fixture' | Set-Content -LiteralPath $testFile
+          $hash = (Get-FileHash -LiteralPath $testFile).Hash
+          $result = & "$stage\scripts\download-verified.ps1" -Uri 'https://example.com/' -Destination $testFile -ExpectedSha256 $hash
+          if ($result.status -ne 'already-verified') { throw 'Existing verified file was not reused' }
+          $rejected = $false
+          try { & "$stage\scripts\download-verified.ps1" -Uri 'https://example.com/' -Destination $testFile -ExpectedSha256 ('0' * 64) } catch { $rejected = $true }
+          if (-not $rejected -or (Get-FileHash -LiteralPath $testFile).Hash -ne $hash) { throw 'Overwrite protection failed' }
           New-Item -ItemType Directory -Path dist | Out-Null
           $zip = 'dist\Local-AI-Oneclick-V2-Preview.zip'
           Compress-Archive -Path $stage -DestinationPath $zip
