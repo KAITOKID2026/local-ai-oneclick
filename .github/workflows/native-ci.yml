@@ -11,14 +11,15 @@ jobs:
     runs-on: windows-latest
     strategy:
       matrix:
-        profile: [config/services.json, config/services.lmstudio.json]
+        profile: [config/services.json, config/services.lmstudio.json, config/services.strata.json]
     steps:
       - uses: actions/checkout@v4
       - name: Validate scripts and run read-only checks
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+          if (-not (Test-Path -LiteralPath '${{ matrix.profile }}')) { return }
+          @(Get-ChildItem scripts -Filter *.ps1; Get-ChildItem . -Filter *.ps1) | ForEach-Object {
             $tokens = $null
             $errors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
@@ -35,6 +36,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path -LiteralPath '${{ matrix.profile }}')) { return }
           $dir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
           $null = New-Item -ItemType Directory -Path $dir
           $target = Join-Path $dir 'services.json'
@@ -55,3 +57,15 @@ jobs:
           try { .\scripts\rollback.ps1 -BackupPath $bad -ConfigPath $target } catch { $rejected = $true }
           if (-not $rejected) { throw 'Incompatible profile accepted' }
           if ((Get-FileHash $target).Hash -ne $original) { throw 'Rejected restore changed target' }
+      - name: Check unified launcher package files
+        if: github.ref == 'refs/heads/main'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($file in @('launcher.ps1','gui.ps1','core.ps1','config/services.json','config/services.lmstudio.json','config/services.strata.json')) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing package file: $file" }
+          }
+          $bat = @(Get-ChildItem -File -Filter *.bat | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'launcher\.ps1' })
+          if ($bat.Count -ne 1) { throw 'Unified BAT entry missing or ambiguous' }
+          $source = Get-Content -LiteralPath $bat[0].FullName -Raw
+          if ($source -match 'RunAs|net session') { throw 'BAT unexpectedly requests elevation' }
