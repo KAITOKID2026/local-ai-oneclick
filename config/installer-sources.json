@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "engines": {
+    "basalt": {
+      "source": "https://github.com/jesdga95/basalt",
+      "version": null,
+      "url": null,
+      "sha256": null,
+      "signer": null
+    },
+    "lmstudio": {
+      "source": "https://lmstudio.ai/download",
+      "version": null,
+      "url": null,
+      "sha256": null,
+      "signer": null
+    },
+    "strata": {
+      "source": "https://github.com/Niko1221/Strata/releases/latest",
+      "version": null,
+      "url": null,
+      "sha256": null,
+      "signer": null
+    }
+  }
+}
