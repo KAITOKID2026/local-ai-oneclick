@@ -171,12 +171,17 @@ $xaml = @'
           <TextBlock Text="检查优先 · 已装的不会重装 · 缺什么才问你要不要下载" Foreground="#7D8B9C" FontSize="12" Margin="0,3,0,0"/>
         </StackPanel>
       </StackPanel>
-      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#151B24" CornerRadius="14" Padding="14,7">
-        <StackPanel Orientation="Horizontal">
-          <Ellipse x:Name="dotStatus" Width="8" Height="8" Fill="#D29922" VerticalAlignment="Center"/>
-          <TextBlock x:Name="txtStatus" Text="待检查" Foreground="#C9D4E0" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
-        </StackPanel>
-      </Border>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Border Background="#151B24" CornerRadius="14" Padding="12,7" Margin="0,0,8,0">
+          <TextBlock Text="v2.0.0" Foreground="#7D8B9C" FontSize="11"/>
+        </Border>
+        <Border Background="#151B24" CornerRadius="14" Padding="14,7">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="dotStatus" Width="8" Height="8" Fill="#D29922" VerticalAlignment="Center"/>
+            <TextBlock x:Name="txtStatus" Text="待检查" Foreground="#C9D4E0" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
     </Grid>
 
     <Grid Grid.Row="1">
@@ -186,7 +191,7 @@ $xaml = @'
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Border Grid.Column="0" Background="#10151D" CornerRadius="12" Padding="16,14">
+      <Border Grid.Column="0" Background="#10151D" CornerRadius="12" Padding="16,14" BorderBrush="#1B2430" BorderThickness="1">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -233,7 +238,7 @@ $xaml = @'
         </Grid>
       </Border>
 
-      <Border Grid.Column="2" Background="#10151D" CornerRadius="12" Padding="16,14">
+      <Border Grid.Column="2" Background="#10151D" CornerRadius="12" Padding="16,14" BorderBrush="#1B2430" BorderThickness="1">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -247,7 +252,7 @@ $xaml = @'
       </Border>
     </Grid>
 
-    <Border Grid.Row="2" Background="#10151D" CornerRadius="12" Padding="16,12" Margin="0,16,0,0">
+    <Border Grid.Row="2" Background="#10151D" CornerRadius="12" Padding="16,12" Margin="0,16,0,0" BorderBrush="#1B2430" BorderThickness="1">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
@@ -268,13 +273,16 @@ $xaml = @'
       </Grid>
     </Border>
 
-    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button x:Name="btnCheck" Content="检查环境" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
-      <Button x:Name="btnDeploy" Content="开始部署" Style="{StaticResource PrimaryBtn}" Margin="0,0,10,0"/>
-      <Button x:Name="btnOpen" Content="打开 Open WebUI" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
-      <Button x:Name="btnLog" Content="日志目录" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
-      <Button x:Name="btnExit" Content="退出" Style="{StaticResource GhostBtn}"/>
-    </StackPanel>
+    <Grid Grid.Row="3" Margin="0,16,0,0">
+      <TextBlock Text="整合自公开上游资源 · 各组件许可归各自权利人 · 原创脚本以 MIT 提供" Foreground="#5E6C7C" FontSize="11" VerticalAlignment="Center"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="btnCheck" Content="检查环境" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
+        <Button x:Name="btnDeploy" Content="开始部署" Style="{StaticResource PrimaryBtn}" Margin="0,0,10,0"/>
+        <Button x:Name="btnOpen" Content="打开 Open WebUI" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
+        <Button x:Name="btnLog" Content="日志目录" Style="{StaticResource GhostBtn}" Margin="0,0,10,0"/>
+        <Button x:Name="btnExit" Content="退出" Style="{StaticResource GhostBtn}"/>
+      </StackPanel>
+    </Grid>
   </Grid>
 </Window>
 '@
