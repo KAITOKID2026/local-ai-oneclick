@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
  [Parameter(Mandatory)][ValidateSet('classic','basalt','lmstudio','strata')][string]$Engine,
- [ValidateSet('webui','search','langgraph','comfyui','embedding')][string[]]$Components = @('webui')
+ [ValidateSet('docker','wsl','webui','search','langgraph','comfyui','embedding')][string[]]$Components = @('webui')
 )
 $ErrorActionPreference = 'Stop'
 $profiles = @{basalt='services.json';lmstudio='services.lmstudio.json';strata='services.strata.json'}
@@ -15,7 +15,13 @@ if ($Engine -eq 'classic') {
  $steps += [pscustomobject]@{component=$Engine;action=$action;status=$status;source=$plan.source;version=$plan.version}
 }
 foreach ($component in ($Components | Select-Object -Unique)) {
- $steps += [pscustomobject]@{component=$component;action='configure';status='manual-setup-required'}
+ if ($component -eq 'docker') {
+  $steps += [pscustomobject]@{component=$component;action='install-docker-desktop';status='available'}
+ } elseif ($component -eq 'wsl') {
+  $steps += [pscustomobject]@{component=$component;action='install-wsl';status='available'}
+ } else {
+  $steps += [pscustomobject]@{component=$component;action='configure';status='manual-setup-required'}
+ }
 }
 [pscustomobject]@{
  mode='plan-only'

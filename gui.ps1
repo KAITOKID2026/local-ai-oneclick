@@ -173,7 +173,7 @@ $xaml = @'
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
         <Border Background="#151B24" CornerRadius="14" Padding="12,7" Margin="0,0,8,0">
-          <TextBlock Text="v2.0.0" Foreground="#7D8B9C" FontSize="11"/>
+          <TextBlock Text="v2.0.1" Foreground="#7D8B9C" FontSize="11"/>
         </Border>
         <Border Background="#151B24" CornerRadius="14" Padding="14,7">
           <StackPanel Orientation="Horizontal">

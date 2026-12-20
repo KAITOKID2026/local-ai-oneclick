@@ -186,6 +186,26 @@ function Install-DockerDesktop {
   }
 }
 
+function Test-WSLOk {
+  if (-not (Has 'wsl')) { return $false }
+  return ((Exec-Code 'wsl' @('--status')) -eq 0)
+}
+
+function Install-WSL {
+  Log '未检测到可用的 WSL，开始安装（Docker 依赖它，需要管理员权限）' 'warn'
+  if (-not (Has 'wsl')) {
+    Log '  系统没有 wsl 命令，用 DISM 启用 WSL 与虚拟机平台功能（需重启生效）' 'muted'
+    & dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart | Out-Host
+    & dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart | Out-Host
+    Log '  WSL 功能已启用，请重启系统后再次运行部署' 'warn'
+    return $false
+  }
+  & wsl.exe --install --no-distribution | Out-Host
+  if (Test-WSLOk) { Log '  WSL 已就绪' 'ok'; return $true }
+  Log '  WSL 安装命令已执行；若提示未就绪，请重启系统后再次运行部署' 'warn'
+  return $false
+}
+
 function Start-DockerDesktop {
   $dd = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
   if (Test-Path $dd) {
@@ -345,15 +365,15 @@ function Invoke-Deploy {
   Move-LegacyStack
   Log ('数据目录：' + $script:BaseDir + '（模型 ' + $script:ModelsDir + '，工作区 ' + $script:WorkDir + '）') 'ok'
 
-  # 1 Docker
+  # 1 Docker（含 WSL：选了 Docker 就必须把 WSL 装好，否则 Docker 跑不起来）
   if (DockerEngineUp) { Log '[1/6] Docker 引擎：运行中，跳过' 'ok' }
   else {
+    if (-not (Test-WSLOk)) {
+      if (-not (Install-WSL)) { Log '[1/6] WSL 需要重启系统后才能生效，请重启后再次运行部署' 'err'; return $false }
+    }
     if (-not (Has 'docker')) { Install-DockerDesktop }
     else { Log '[1/6] Docker 已安装但未运行，尝试启动' 'warn' }
     if (-not (Start-DockerDesktop)) { Log '[1/6] 未找到 Docker Desktop 可执行文件' 'warn' }
-    $wslOk = $false
-    if (Has 'wsl') { $wslOk = ((Exec-Code 'wsl' @('--status')) -eq 0) }
-    if (-not $wslOk) { Log '  提示：WSL 可能没装好，Docker 起不来就先运行 wsl --install 再重启' 'muted' }
     if (-not (Wait-DockerEngine -Seconds 180)) { Log 'Docker 引擎未就绪，安装中止（启动 Docker Desktop 或重启后重试）' 'err'; return $false }
     Log '[1/6] Docker 引擎就绪' 'ok'
   }
