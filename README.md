@@ -1,5 +1,18 @@
 # 本地 AI 一键部署 · Local AI Oneclick for Windows
 
+[![Release](https://img.shields.io/github/v/release/KAITOKID2026/local-ai-oneclick?label=release)](https://github.com/KAITOKID2026/local-ai-oneclick/releases)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+![启动器界面：四种部署方案、可选组件与彩色运行输出](docs/screenshot-launcher-v2.0.1.png)
+
+在 Windows 上把本地 AI 全家桶一次装好：Docker/WSL 运行环境、Open WebUI 聊天界面、SearXNG 联网搜索、ComfyUI 出图、LangGraph、知识库/向量嵌入；也可以走原生引擎路线（Basalt / LM Studio / Strata）。启动器自带环境检测、一键部署与部署计划，不内置任何 API Key，数据全部放在 D 盘。
+
+- **四种部署方案**：经典版（Docker + Ollama）/ Basalt 原生 / LM Studio 原生 / Strata 原生
+- **一键部署**：检测环境 → 缺 Docker/WSL 自动安装 → 拉取组件 → 启动服务，日志实时回显
+- **先看清再动手**：只读诊断、健康检查、部署计划，一键生成
+- **中英双语界面**；第三方资源均来自公开上游，许可归各自权利人
+
 ## 下载与开发
 
 - [下载 Windows 预览版（Releases）](https://github.com/KAITOKID2026/local-ai-oneclick/releases)

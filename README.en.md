@@ -1,5 +1,18 @@
 # Local AI Oneclick for Windows
 
+[![Release](https://img.shields.io/github/v/release/KAITOKID2026/local-ai-oneclick?label=release)](https://github.com/KAITOKID2026/local-ai-oneclick/releases)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+![Launcher UI: four deployment modes, component selection and colored run output](docs/screenshot-launcher-v2.0.1.png)
+
+One-click local AI stack for Windows: Docker/WSL runtime, Open WebUI chat, SearXNG web search, ComfyUI image generation, LangGraph and knowledge-base embeddings — or native engine modes (Basalt / LM Studio / Strata). The launcher ships with environment checks, one-click deployment and deploy plans. No API keys bundled; all data lives on your D drive.
+
+- **Four deployment modes**: classic (Docker + Ollama) / Basalt native / LM Studio native / Strata native
+- **One-click deploy**: detect environment → install missing Docker/WSL → pull components → start services, with live log streaming
+- **Look before you act**: read-only diagnostics, health checks and deploy plans
+- **Bilingual UI** (Chinese/English); third-party resources come from public upstreams, licenses belong to their owners
+
 ## Downloads and development
 
 - [Download Windows previews (Releases)](https://github.com/KAITOKID2026/local-ai-oneclick/releases)
