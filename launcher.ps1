@@ -517,7 +517,6 @@ $script:DeployTimer = $null
 $script:DeployLog = $null
 $script:DeployProc = $null
 $script:DeployPos = 0
-$script:DeployBuf = ''
 $script:DeployDone = $false
 
 function Stop-DeployTail {
@@ -543,7 +542,6 @@ function Start-DeployTail([string]$LogFile, $Proc) {
   $script:DeployLog = $LogFile
   $script:DeployProc = $Proc
   $script:DeployPos = 0
-  $script:DeployBuf = ''
   $script:DeployDone = $false
   $timer = New-Object Windows.Threading.DispatcherTimer
   $timer.Interval = [TimeSpan]::FromMilliseconds(600)
@@ -551,26 +549,24 @@ function Start-DeployTail([string]$LogFile, $Proc) {
     try {
       if ($script:DeployLog -and (Test-Path -LiteralPath $script:DeployLog)) {
         $bytes = [IO.File]::ReadAllBytes($script:DeployLog)
-        if ($bytes.Length -lt $script:DeployPos) { $script:DeployPos = 0; $script:DeployBuf = '' }
+        if ($bytes.Length -lt $script:DeployPos) { $script:DeployPos = 0 }
         if ($bytes.Length -gt $script:DeployPos) {
+          # 只消费到最后一个完整换行，绝不把多字节 UTF-8 字符从中间切开
           $text = [Text.Encoding]::UTF8.GetString($bytes, [int]$script:DeployPos, [int]($bytes.Length - $script:DeployPos))
-          $script:DeployPos = $bytes.Length
-          $chunk = $script:DeployBuf + $text
-          $script:DeployBuf = ''
-          $lines = @($chunk -split "`r?`n")
-          if (-not $chunk.EndsWith("`n")) {
-            $script:DeployBuf = $lines[$lines.Count - 1]
-            if ($lines.Count -gt 1) { $lines = @($lines[0..($lines.Count - 2)]) } else { $lines = @() }
-          }
-          foreach ($line in $lines) {
-            $line = $line.TrimEnd("`r").TrimEnd()
-            if (-not $line) { continue }
-            if ($line -match '__DEPLOY_DONE__\s+(ok|fail)') {
-              Finish-DeployTail ($matches[1] -eq 'ok') ''
-              return
+          $lastNl = $text.LastIndexOf("`n")
+          if ($lastNl -ge 0) {
+            $complete = $text.Substring(0, $lastNl + 1)
+            $script:DeployPos += [Text.Encoding]::UTF8.GetByteCount($complete)
+            foreach ($line in (@($complete -split "`r?`n"))) {
+              $line = $line.TrimEnd("`r").TrimEnd()
+              if (-not $line) { continue }
+              if ($line -match '__DEPLOY_DONE__\s+(ok|fail)') {
+                Finish-DeployTail ($matches[1] -eq 'ok') ''
+                return
+              }
+              if ($line -match '^\[(\d{2}:\d{2}:\d{2})\]\[(\w+)\]\s*(.*)$') { Add-Log $matches[3] $matches[2] }
+              else { Add-Log $line 'info' }
             }
-            if ($line -match '^\[(\d{2}:\d{2}:\d{2})\]\[(\w+)\]\s*(.*)$') { Add-Log $matches[3] $matches[2] }
-            else { Add-Log $line 'info' }
           }
         }
       }
