@@ -524,6 +524,7 @@ function Stop-DeployTail {
 }
 function Finish-DeployTail([bool]$Ok, [string]$Extra) {
   Stop-DeployTail
+  if ($script:DeployProc) { try { $script:DeployProc.Dispose() } catch {}; $script:DeployProc = $null }
   $script:DeployDone = $true
   Set-ButtonsEnabled $true
   if ($Ok) {

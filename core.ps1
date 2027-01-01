@@ -75,8 +75,13 @@ function Move-LegacyStack {
   $target = Join-Path $script:StackDir 'docker-compose.yml'
   if ((Test-Path $legacy) -and -not (Test-Path $target) -and ((Resolve-Path $legacy).Path -ne (Resolve-Path $script:StackDir).Path)) {
     New-Item -ItemType Directory -Force -Path $script:StackDir | Out-Null
-    Copy-Item (Join-Path $legacy '*') $script:StackDir -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item $legacy -Recurse -Force -ErrorAction SilentlyContinue
+    $copyErr = $null
+    Copy-Item (Join-Path $legacy '*') $script:StackDir -Recurse -Force -ErrorAction SilentlyContinue -ErrorVariable copyErr
+    if (-not $copyErr) {
+      Remove-Item $legacy -Recurse -Force -ErrorAction SilentlyContinue
+    } else {
+      Log ('  旧配置迁移部分失败，保留源目录: ' + $legacy) 'warn'
+    }
     Log ('  已把旧的 C 盘配置迁移到 ' + $script:StackDir) 'ok'
   }
 }
@@ -216,7 +221,7 @@ function Start-DockerDesktop {
 }
 
 function Wait-DockerEngine {
-  param([int]$Seconds = 180)
+  param([int]$Seconds = 300)
   $waited = 0
   while ($waited -lt $Seconds) {
     if (DockerEngineUp) { return $true }
@@ -374,7 +379,7 @@ function Invoke-Deploy {
     if (-not (Has 'docker')) { Install-DockerDesktop }
     else { Log '[1/6] Docker 已安装但未运行，尝试启动' 'warn' }
     if (-not (Start-DockerDesktop)) { Log '[1/6] 未找到 Docker Desktop 可执行文件' 'warn' }
-    if (-not (Wait-DockerEngine -Seconds 180)) { Log 'Docker 引擎未就绪，安装中止（启动 Docker Desktop 或重启后重试）' 'err'; return $false }
+    if (-not (Wait-DockerEngine -Seconds 300)) { Log 'Docker 引擎未就绪，安装中止（启动 Docker Desktop 或重启后重试）' 'err'; return $false }
     Log '[1/6] Docker 引擎就绪' 'ok'
   }
 
