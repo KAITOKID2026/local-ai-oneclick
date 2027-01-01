@@ -348,6 +348,7 @@ function Update-Report($Items) {
   $w.txtSummary.Text = ($okCount.ToString() + ' / ' + $Items.Count.ToString() + ' 就绪')
 }
 function Finish-Task([bool]$Ok) {
+  if ($script:PS) { try { $script:PS.Dispose() } catch {}; $script:PS = $null }
   $script:Busy = $false
   $w.btnCheck.IsEnabled = $true
   $w.btnDeploy.IsEnabled = $true
